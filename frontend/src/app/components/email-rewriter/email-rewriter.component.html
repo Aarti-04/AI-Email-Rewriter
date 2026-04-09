@@ -1,0 +1,235 @@
+<div class="email-rewriter">
+  <div class="form-group">
+    <label
+      for="originalEmail"
+      class="block text-sm font-semibold text-gray-700 mb-2"
+    >
+      <span class="flex items-center gap-2">
+        <span>✉️</span>
+        <span>Enter your email</span>
+      </span>
+    </label>
+    <textarea
+      id="originalEmail"
+      [(ngModel)]="originalEmail"
+      placeholder="Type or paste your email here..."
+      rows="8"
+      class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:ring-2 focus:ring-purple-200 transition-all resize-y font-normal text-gray-800 placeholder-gray-400 hover:border-gray-300"
+    ></textarea>
+  </div>
+
+  <div class="grid">
+    <div class="form-group">
+      <label for="tone" class="block text-sm font-semibold text-gray-700 mb-2">
+        <span class="flex items-center gap-2">
+          <span>🎯</span>
+          <span>Tone</span>
+        </span>
+      </label>
+      <select
+        id="tone"
+        [(ngModel)]="tone"
+        class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:ring-2 focus:ring-purple-200 transition-all bg-white text-gray-800 font-medium cursor-pointer hover:border-gray-300"
+      >
+        <option *ngFor="let toneOption of tones" [value]="toneOption.value">
+          {{ toneOption.label }}
+        </option>
+      </select>
+    </div>
+
+    <div class="form-group purpose-combobox relative">
+      <label
+        for="purpose"
+        class="block text-sm font-semibold text-gray-700 mb-2"
+      >
+        <span class="flex items-center gap-2">
+          <span>📋</span>
+          <span>Purpose</span>
+          <span class="text-xs font-normal text-gray-500"
+            >(Select or type custom)</span
+          >
+        </span>
+      </label>
+      <div class="relative">
+        <input
+          type="text"
+          id="purpose"
+          [(ngModel)]="purposeInput"
+          (ngModelChange)="onPurposeInput()"
+          (focus)="showPurposeDropdown = true"
+          (click)="togglePurposeDropdown()"
+          placeholder="Select or type purpose..."
+          class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:ring-2 focus:ring-purple-200 transition-all bg-white text-gray-800 font-medium pr-10 hover:border-gray-300"
+        />
+        <button
+          type="button"
+          (click)="togglePurposeDropdown()"
+          class="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors p-1"
+        >
+          <svg
+            class="w-5 h-5 transition-transform"
+            [class.rotate-180]="showPurposeDropdown"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M19 9l-7 7-7-7"
+            ></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Dropdown -->
+      <div
+        *ngIf="showPurposeDropdown && filteredPurposes.length > 0"
+        class="absolute z-10 w-full mt-1 bg-white border-2 border-gray-200 rounded-lg shadow-xl max-h-60 overflow-auto"
+      >
+        <div class="py-1">
+          <div
+            *ngFor="let purposeOption of filteredPurposes"
+            (click)="selectPurpose(purposeOption.value)"
+            class="px-4 py-3 cursor-pointer hover:bg-purple-50 transition-colors border-b border-gray-100 last:border-b-0"
+            [class.bg-purple-50]="purpose === purposeOption.value"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-gray-800 font-medium">{{
+                purposeOption.label
+              }}</span>
+              <span
+                *ngIf="purpose === purposeOption.value"
+                class="text-purple-600"
+              >
+                ✓
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom purpose indicator -->
+      <div
+        *ngIf="isCustomPurpose && purposeInput"
+        class="mt-2 flex items-center gap-2 text-sm text-purple-600"
+      >
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+          <path
+            fill-rule="evenodd"
+            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+            clip-rule="evenodd"
+          ></path>
+        </svg>
+        <span class="font-medium"
+          >Using custom purpose: "{{ purposeInput }}"</span
+        >
+      </div>
+    </div>
+  </div>
+
+  <div class="actions flex flex-wrap gap-3 mt-6">
+    <button
+      class="btn btn-primary flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-semibold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 transition-all transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none shadow-lg hover:shadow-xl"
+      (click)="rewriteEmail()"
+      [disabled]="isLoading || !originalEmail.trim()"
+    >
+      <span
+        *ngIf="isLoading"
+        class="loading w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"
+      ></span>
+      <span *ngIf="!isLoading">✨</span>
+      <span>{{ isLoading ? 'Rewriting...' : 'Rewrite Email' }}</span>
+    </button>
+
+    <button
+      class="btn btn-secondary flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 transition-all transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none border border-gray-300"
+      (click)="getSuggestions()"
+      [disabled]="isLoading || isLoadingSuggestions || !originalEmail.trim()"
+    >
+      <span
+        *ngIf="isLoadingSuggestions"
+        class="loading w-5 h-5 border-2 border-gray-600 border-t-transparent rounded-full animate-spin"
+      ></span>
+      <span *ngIf="!isLoadingSuggestions">💡</span>
+      <span>{{
+        isLoadingSuggestions ? 'Analyzing...' : 'Get Suggestions'
+      }}</span>
+    </button>
+
+    <button
+      class="btn btn-secondary flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 transition-all transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none border border-gray-300"
+      (click)="clearAll()"
+      [disabled]="isLoading || isLoadingSuggestions"
+    >
+      🗑️ Clear All
+    </button>
+  </div>
+
+  <div
+    *ngIf="error"
+    class="mt-4 p-4 bg-red-50 border-l-4 border-red-500 rounded-lg"
+  >
+    <div class="flex items-center gap-2">
+      <svg
+        class="w-5 h-5 text-red-500 flex-shrink-0"
+        fill="currentColor"
+        viewBox="0 0 20 20"
+      >
+        <path
+          fill-rule="evenodd"
+          d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+          clip-rule="evenodd"
+        ></path>
+      </svg>
+      <p class="text-red-700 font-medium">{{ error }}</p>
+    </div>
+  </div>
+
+  <div
+    *ngIf="rewrittenEmail"
+    class="result-section mt-8 pt-8 border-t-2 border-gray-200"
+  >
+    <div class="flex items-center gap-3 mb-4">
+      <h2 class="text-2xl font-bold text-gray-800">✨ Rewritten Email</h2>
+      <span
+        class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold"
+        >Ready</span
+      >
+    </div>
+    <div
+      class="result-text p-6 bg-gradient-to-br from-purple-50 to-indigo-50 border-2 border-purple-200 rounded-xl shadow-inner mb-4"
+    >
+      {{ rewrittenEmail }}
+    </div>
+    <div class="actions">
+      <button
+        class="btn btn-secondary flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-semibold text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 transition-all transform hover:scale-105 border-2 border-gray-300 shadow-md hover:shadow-lg"
+        (click)="copyToClipboard(rewrittenEmail)"
+      >
+        📋 Copy Rewritten Email
+      </button>
+    </div>
+  </div>
+
+  <div
+    *ngIf="showSuggestions && suggestions"
+    class="suggestions mt-8 p-6 bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-blue-200 rounded-xl shadow-lg"
+  >
+    <div class="flex items-center gap-3 mb-4">
+      <h3 class="text-xl font-bold text-gray-800">
+        💡 Improvement Suggestions
+      </h3>
+      <span
+        class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-semibold"
+        >AI Powered</span
+      >
+    </div>
+    <div
+      class="suggestions-content p-4 bg-white rounded-lg border border-blue-100 text-gray-700 leading-relaxed whitespace-pre-wrap"
+    >
+      {{ suggestions }}
+    </div>
+  </div>
+</div>

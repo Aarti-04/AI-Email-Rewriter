@@ -1,0 +1,33 @@
+<div class="toast-container fixed top-4 right-4 z-50 flex flex-col gap-2">
+  <div
+    *ngFor="let toast of toasts"
+    class="toast-item animate-slide-in"
+    [ngClass]="{
+      'bg-green-50 border-green-200 text-green-800': toast.type === 'success',
+      'bg-red-50 border-red-200 text-red-800': toast.type === 'error',
+      'bg-blue-50 border-blue-200 text-blue-800': toast.type === 'info',
+      'bg-yellow-50 border-yellow-200 text-yellow-800': toast.type === 'warning'
+    }"
+  >
+    <div class="flex items-center gap-3">
+      <span class="toast-icon flex-shrink-0 w-5 h-5 flex items-center justify-center rounded-full font-bold text-sm"
+        [ngClass]="{
+          'bg-green-100 text-green-600': toast.type === 'success',
+          'bg-red-100 text-red-600': toast.type === 'error',
+          'bg-blue-100 text-blue-600': toast.type === 'info',
+          'bg-yellow-100 text-yellow-600': toast.type === 'warning'
+        }">
+        {{ getToastIcon(toast.type) }}
+      </span>
+      <p class="toast-message flex-1 text-sm font-medium">{{ toast.message }}</p>
+      <button
+        (click)="removeToast(toast.id)"
+        class="toast-close flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors"
+        aria-label="Close"
+      >
+        <span class="text-lg">×</span>
+      </button>
+    </div>
+  </div>
+</div>
+

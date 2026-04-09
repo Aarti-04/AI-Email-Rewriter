@@ -1,0 +1,65 @@
+<div class="email-history">
+  <div class="history-header">
+    <h2>📜 Email History</h2>
+    <button
+      class="btn btn-danger"
+      (click)="clearAll()"
+      [disabled]="history.length === 0"
+      *ngIf="history.length > 0"
+    >
+      🗑️ Clear All
+    </button>
+  </div>
+
+  <div *ngIf="history.length === 0" class="empty-state">
+    <p>No email history yet. Rewritten emails will appear here.</p>
+  </div>
+
+  <div class="history-list">
+    <div *ngFor="let item of history" class="history-item">
+      <div class="history-item-header" (click)="toggleExpand(item.id)">
+        <div class="history-item-info">
+          <span class="history-meta">
+            <strong>{{ getToneLabel(item.tone) }}</strong> •
+            <strong>{{ getPurposeLabel(item.purpose) }}</strong>
+          </span>
+          <span class="history-date">{{ formatDate(item.timestamp) }}</span>
+        </div>
+        <div class="history-item-actions">
+          <button
+            class="btn-icon"
+            (click)="deleteItem(item.id); $event.stopPropagation()"
+            title="Delete"
+          >
+            🗑️
+          </button>
+          <span class="expand-icon">{{ isExpanded(item.id) ? '▼' : '▶' }}</span>
+        </div>
+      </div>
+
+      <div *ngIf="isExpanded(item.id)" class="history-item-content">
+        <div class="email-section">
+          <h4>Original Email:</h4>
+          <div class="email-text">{{ item.originalEmail }}</div>
+          <button
+            class="btn btn-secondary btn-small"
+            (click)="copyToClipboard(item.originalEmail)"
+          >
+            📋 Copy Original
+          </button>
+        </div>
+
+        <div class="email-section">
+          <h4>Rewritten Email:</h4>
+          <div class="email-text rewritten">{{ item.rewrittenEmail }}</div>
+          <button
+            class="btn btn-primary btn-small"
+            (click)="copyToClipboard(item.rewrittenEmail)"
+          >
+            📋 Copy Rewritten
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
